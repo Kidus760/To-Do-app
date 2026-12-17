@@ -1,30 +1,84 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:go_router/go_router.dart';
+import 'package:my_tasks/app/router.dart';
 import 'package:my_tasks/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Todo add, complete, delete with Undo, edit, and wrong id flow', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: MyTasksApp()));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('My Tasks'), findsOneWidget);
+    expect(find.text('No todos yet'), findsOneWidget);
+    expect(find.text('Add your first todo'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Add your first todo'));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('New Todo'), findsOneWidget);
+    final disabledSave = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save'),
+    );
+    expect(disabledSave.onPressed, isNull);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Title'),
+      'Buy groceries',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Note (optional)'),
+      'Milk and bread',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tap to select a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy groceries'), findsOneWidget);
+    expect(find.text('Milk and bread'), findsOneWidget);
+    expect(find.text('0 of 1 done'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 1 done'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(find.text('No todos yet'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy groceries'), findsOneWidget);
+
+    await tester.tap(find.text('Buy groceries'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Todo'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Title'),
+      'Buy groceries & fruit',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy groceries & fruit'), findsOneWidget);
+
+    final element = tester.element(find.byType(MaterialApp));
+    final container = ProviderScope.containerOf(element);
+    final GoRouter router = container.read(routerProvider);
+    router.go('/todo/999');
+    await tester.pumpAndSettle();
+    expect(find.text('Todo not found'), findsOneWidget);
   });
 }
