@@ -1,27 +1,52 @@
-class Task {
-  const Task({
+class Todo {
+  const Todo({
     required this.id,
     required this.title,
-    this.description = '',
+    this.note = '',
+    this.dueDate,
     this.isCompleted = false,
   });
 
   final String id;
   final String title;
-  final String description;
+  final String note;
+  final DateTime? dueDate;
   final bool isCompleted;
 
-  Task copyWith({
+  Todo copyWith({
     String? id,
     String? title,
-    String? description,
+    String? note,
+    DateTime? dueDate,
+    bool clearDueDate = false,
     bool? isCompleted,
   }) {
-    return Task(
+    return Todo(
       id: id ?? this.id,
       title: title ?? this.title,
-      description: description ?? this.description,
+      note: note ?? this.note,
+      dueDate: clearDueDate ? null : (dueDate ?? this.dueDate),
       isCompleted: isCompleted ?? this.isCompleted,
     );
+  }
+}
+
+extension DueDateLabel on DateTime {
+  String get shortDate {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[month - 1]} $day, $year';
   }
 }
