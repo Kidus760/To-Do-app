@@ -46,7 +46,7 @@ flutter run
 
 ## Note on Local Persistence (`shared_preferences`)
 
-This version intentionally keeps tasks **in memory only** using Riverpod (`TodosNotifier`) so restarting the app clears all tasks.
+This version keeps tasks **in memory only** using Riverpod (`TodosNotifier`) so restarting the app clears all tasks.
 
 To persist tasks across restarts in a future version:
 - **`shared_preferences`** is a lightweight Flutter plugin for storing simple key-value pairs (such as strings, booleans, and integers) on the device.
@@ -55,6 +55,6 @@ To persist tasks across restarts in a future version:
 
 ## AI Usage & Justification
 
-- **How AI was used:** An AI coding assistant (Antigravity) was used as a guided pair-programmer to align the folder layout with `bits-ride-demo`, draft the Riverpod `Notifier` and `GoRouter` route setup (`/`, `/todo/new`, `/todo/:id`), generate UI widget boilerplate (`TodoCard`, `TodoDetailScreen`), and write widget tests.
-- **Why it is justified:** Rather than generating the whole project as a black box, development was split into small phases (`models` → `providers` → `theme & router` → `screens` → `tests`). Each file was reviewed and refined step-by-step to keep the code beginner-readable, avoid overengineering, and focus study time on understanding Riverpod immutable state, GoRouter navigation, and subtle Material animations.
+- **How AI was used:** An AI coding assistant (Antigravity) was used as a guided pair-programmer to align the folder layout with `bits-ride-demo`, draft the `GoRouter` route setup  and write widget tests.
+- **Why it is justified:** Rather than generating the whole project as a black box, development was split into small phases (`models` → `providers` → `theme & router` → `screens` → `tests`). Each file was reviewed and refined step-by-step to keep the code beginner-readable, avoid overengineering, and focus study time on understanding GoRouter navigation, and subtle Material animations.
 - **Verification:** All behavior was checked with `flutter analyze`, end-to-end widget tests (`flutter test`), and manual testing of add, mark done, delete with Undo, edit, and wrong-ID handling.
