@@ -2,36 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme.dart';
-import 'todos_providers.dart';
+import '../../../app/theme.dart';
+import '../../../core/status_pill.dart';
+import '../../../core/undo_snackbar.dart';
+import 'todos_notifier.dart';
 import 'widgets/todo_card.dart';
-
-void deleteTodoWithUndo({
-  required BuildContext context,
-  required WidgetRef ref,
-  required String id,
-}) {
-  final notifier = ref.read(todosProvider.notifier);
-  final deleted = notifier.deleteTodo(id);
-  if (deleted == null) return;
-
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text('Deleted "${deleted.todo.title}"'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () {
-            notifier.restoreTodo(deleted.todo, index: deleted.index);
-          },
-        ),
-      ),
-    );
-}
 
 class TodoListScreen extends ConsumerWidget {
   const TodoListScreen({super.key});
+
+  void _deleteTodo(BuildContext context, WidgetRef ref, String id) {
+    final notifier = ref.read(todosProvider.notifier);
+    final deleted = notifier.deleteTodo(id);
+    if (deleted == null) return;
+
+    showUndoSnackBar(
+      context,
+      message: 'Deleted "${deleted.todo.title}"',
+      onUndo: () => notifier.restoreTodo(deleted.todo, index: deleted.index),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,22 +38,8 @@ class TodoListScreen extends ConsumerWidget {
           if (todos.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.m),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$completedCount of ${todos.length} done',
-                  style: tt.labelMedium?.copyWith(
-                    color: cs.onPrimaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              child: StatusPill(
+                label: '$completedCount of ${todos.length} done',
               ),
             ),
         ],
@@ -127,11 +103,7 @@ class TodoListScreen extends ConsumerWidget {
                     onTap: () => context.push('/todo/${todo.id}'),
                     onToggle: () =>
                         ref.read(todosProvider.notifier).toggleTodo(todo.id),
-                    onDelete: () => deleteTodoWithUndo(
-                      context: context,
-                      ref: ref,
-                      id: todo.id,
-                    ),
+                    onDelete: () => _deleteTodo(context, ref, todo.id),
                   );
                 },
               ),
