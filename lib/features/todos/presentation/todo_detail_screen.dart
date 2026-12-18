@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
-import '../../../domain/models.dart';
-import 'todo_list_screen.dart';
-import 'todos_providers.dart';
+import '../../../core/date_extensions.dart';
+import '../../../core/status_pill.dart';
+import '../../../core/undo_snackbar.dart';
+import 'todos_notifier.dart';
 
 class TodoDetailScreen extends ConsumerStatefulWidget {
   const TodoDetailScreen({super.key, this.id});
@@ -88,7 +89,16 @@ class _TodoDetailScreenState extends ConsumerState<TodoDetailScreen> {
 
   void _delete() {
     if (!_isEditing) return;
-    deleteTodoWithUndo(context: context, ref: ref, id: widget.id!);
+    final notifier = ref.read(todosProvider.notifier);
+    final deleted = notifier.deleteTodo(widget.id!);
+    if (deleted != null) {
+      showUndoSnackBar(
+        context,
+        message: 'Deleted "${deleted.todo.title}"',
+        onUndo: () => notifier.restoreTodo(deleted.todo, index: deleted.index),
+      );
+    }
+
     if (context.canPop()) {
       context.pop();
     } else {
@@ -144,25 +154,9 @@ class _TodoDetailScreenState extends ConsumerState<TodoDetailScreen> {
           if (_isEditing && existing != null)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.m),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: existing.isCompleted
-                      ? cs.primaryContainer
-                      : cs.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  existing.isCompleted ? 'Completed' : 'Pending',
-                  style: tt.labelMedium?.copyWith(
-                    color: existing.isCompleted
-                        ? cs.onPrimaryContainer
-                        : cs.onSurfaceVariant,
-                  ),
-                ),
+              child: StatusPill(
+                label: existing.isCompleted ? 'Completed' : 'Pending',
+                highlighted: existing.isCompleted,
               ),
             ),
         ],
