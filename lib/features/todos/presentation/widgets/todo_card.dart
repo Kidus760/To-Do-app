@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:todo_domain/todo_domain.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../domain/models.dart';
+import '../../../../core/date_extensions.dart';
 
 class TodoCard extends StatelessWidget {
   const TodoCard({
