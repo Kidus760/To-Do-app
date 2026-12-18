@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../domain/models.dart';
+import 'package:todo_domain/todo_domain.dart';
 
 class TodosNotifier extends Notifier<List<Todo>> {
   int _nextId = 1;
