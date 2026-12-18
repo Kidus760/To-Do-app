@@ -1,0 +1,6 @@
+name: todo_domain
+description: Domain models for My Tasks.
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
