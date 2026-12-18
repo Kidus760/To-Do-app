@@ -23,16 +23,24 @@ lib/
 ├── app/
 │   ├── router.dart
 │   └── theme.dart
-├── domain/
-│   └── models.dart
+├── core/
+│   ├── date_extensions.dart
+│   ├── status_pill.dart
+│   └── undo_snackbar.dart
 └── features/
     └── todos/
         └── presentation/
-            ├── todos_providers.dart
+            ├── todos_notifier.dart
             ├── todo_list_screen.dart
             ├── todo_detail_screen.dart
             └── widgets/
                 └── todo_card.dart
+
+packages/
+└── todo_domain/
+    ├── pubspec.yaml
+    └── lib/
+        └── todo_domain.dart
 ```
 
 ## Setup & Run
